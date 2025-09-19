@@ -15,6 +15,9 @@ interface Task {
   status: "pending" | "in_progress" | "completed" | "overdue";
   priority: "low" | "medium" | "high" | "urgent";
   category?: string;
+  isSubtask?: boolean;
+  subtasks?: Task[];
+  parentTask?: string;
 }
 
 interface TaskList {
@@ -71,11 +74,7 @@ export default function Dashboard() {
     (task) => task.status === "completed"
   );
 
-  const upcomingTasks = pendingTasks
-    .sort(
-      (a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
-    )
-    .slice(0, 5);
+  // Removed unused upcomingTasks variable
 
   if (loading) {
     return (

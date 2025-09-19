@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { partnerAPI } from "@/lib/api";
-import { Plus, Search, UserPlus, Check, X, Users, Mail } from "lucide-react";
+import { Plus, Check, X, Users, Mail } from "lucide-react";
 
 interface Partner {
   _id: string;
@@ -27,9 +27,7 @@ export default function PartnersPage() {
   const [loading, setLoading] = useState(true);
   const [showAddPartner, setShowAddPartner] = useState(false);
   const [newPartnerEmail, setNewPartnerEmail] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<Partner[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);
+  // Removed unused search-related state variables
 
   useEffect(() => {
     fetchData();
@@ -60,8 +58,13 @@ export default function PartnersPage() {
       setShowAddPartner(false);
       fetchData(); // Refresh data
       alert("Partner request sent successfully!");
-    } catch (error: any) {
-      alert(error.response?.data?.message || "Failed to send partner request");
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error && "response" in error
+          ? (error as { response?: { data?: { message?: string } } }).response
+              ?.data?.message || "Failed to send partner request"
+          : "Failed to send partner request";
+      alert(errorMessage);
     }
   };
 
@@ -73,8 +76,13 @@ export default function PartnersPage() {
       await partnerAPI.respondToRequest(requestId, response);
       fetchData(); // Refresh data
       alert(`Request ${response} successfully!`);
-    } catch (error: any) {
-      alert(error.response?.data?.message || `Failed to ${response} request`);
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error && "response" in error
+          ? (error as { response?: { data?: { message?: string } } }).response
+              ?.data?.message || `Failed to ${response} request`
+          : `Failed to ${response} request`;
+      alert(errorMessage);
     }
   };
 
@@ -84,29 +92,18 @@ export default function PartnersPage() {
         await partnerAPI.removePartner(partnerId);
         fetchData(); // Refresh data
         alert("Partner removed successfully!");
-      } catch (error: any) {
-        alert(error.response?.data?.message || "Failed to remove partner");
+      } catch (error: unknown) {
+        const errorMessage =
+          error instanceof Error && "response" in error
+            ? (error as { response?: { data?: { message?: string } } }).response
+                ?.data?.message || "Failed to remove partner"
+            : "Failed to remove partner";
+        alert(errorMessage);
       }
     }
   };
 
-  const handleSearchUsers = async (query: string) => {
-    if (query.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-
-    setSearchLoading(true);
-    try {
-      const response = await partnerAPI.searchUsers(query);
-      setSearchResults(response.data.data);
-    } catch (error) {
-      console.error("Error searching users:", error);
-      setSearchResults([]);
-    } finally {
-      setSearchLoading(false);
-    }
-  };
+  // Removed unused handleSearchUsers function
 
   if (loading) {
     return (

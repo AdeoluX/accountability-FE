@@ -15,6 +15,9 @@ interface Task {
   priority: "low" | "medium" | "high" | "urgent";
   category?: string;
   tags?: string[];
+  isSubtask?: boolean;
+  subtasks?: Task[];
+  parentTask?: string;
   accountabilityPartner?: {
     _id: string;
     name: string;

@@ -4,6 +4,57 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://accountabilitybackend.onrender.com/api/v1";
 
+// Type definitions
+interface TaskParams {
+  status?: string;
+  priority?: string;
+  dueDate?: string;
+  page?: number;
+  limit?: number;
+}
+
+interface CreateTaskData {
+  title: string;
+  description?: string;
+  dueDate: string;
+  priority: "low" | "medium" | "high" | "urgent";
+  taskListId?: string;
+}
+
+interface UpdateTaskData {
+  title?: string;
+  description?: string;
+  dueDate?: string;
+  priority?: "low" | "medium" | "high" | "urgent";
+  status?: "pending" | "in_progress" | "completed" | "overdue";
+}
+
+interface CreateTaskListData {
+  name: string;
+  description?: string;
+  color: string;
+}
+
+interface UpdateTaskListData {
+  name?: string;
+  description?: string;
+  color?: string;
+}
+
+interface AddTaskToListData {
+  title: string;
+  description?: string;
+  dueDate: string;
+  priority: "low" | "medium" | "high" | "urgent";
+}
+
+interface AddSubtaskData {
+  title: string;
+  description?: string;
+  dueDate: string;
+  priority: "low" | "medium" | "high" | "urgent";
+}
+
 // Create axios instance
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -46,10 +97,11 @@ export const authAPI = {
 
 // Task API
 export const taskAPI = {
-  getTasks: (params?: any) => api.get("/tasks", { params }),
+  getTasks: (params?: TaskParams) => api.get("/tasks", { params }),
   getTask: (id: string) => api.get(`/tasks/${id}`),
-  createTask: (data: any) => api.post("/tasks", data),
-  updateTask: (id: string, data: any) => api.put(`/tasks/${id}`, data),
+  createTask: (data: CreateTaskData) => api.post("/tasks", data),
+  updateTask: (id: string, data: UpdateTaskData) =>
+    api.put(`/tasks/${id}`, data),
   deleteTask: (id: string) => api.delete(`/tasks/${id}`),
   completeTask: (id: string) => api.patch(`/tasks/${id}/complete`),
 };
@@ -58,18 +110,18 @@ export const taskAPI = {
 export const taskListAPI = {
   getTaskLists: () => api.get("/task-lists"),
   getTaskListById: (taskListId: string) => api.get(`/task-lists/${taskListId}`),
-  createTaskList: (data: any) => api.post("/task-lists", data),
-  updateTaskList: (taskListId: string, data: any) =>
+  createTaskList: (data: CreateTaskListData) => api.post("/task-lists", data),
+  updateTaskList: (taskListId: string, data: UpdateTaskListData) =>
     api.put(`/task-lists/${taskListId}`, data),
   deleteTaskList: (taskListId: string) =>
     api.delete(`/task-lists/${taskListId}`),
-  addTaskToList: (taskListId: string, data: any) =>
+  addTaskToList: (taskListId: string, data: AddTaskToListData) =>
     api.post(`/task-lists/${taskListId}/tasks`, data),
   removeTaskFromList: (taskListId: string, taskId: string) =>
     api.delete(`/task-lists/${taskListId}/tasks/${taskId}`),
   getTaskListStats: () => api.get("/task-lists/stats"),
   // Subtask API
-  addSubtask: (taskListId: string, taskId: string, data: any) =>
+  addSubtask: (taskListId: string, taskId: string, data: AddSubtaskData) =>
     api.post(`/task-lists/${taskListId}/tasks/${taskId}/subtasks`, data),
   removeSubtask: (taskListId: string, taskId: string, subtaskId: string) =>
     api.delete(

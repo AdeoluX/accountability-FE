@@ -67,9 +67,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         localStorage.setItem("user", JSON.stringify(userData));
         console.log("Token stored in localStorage");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Login error:", error);
-      throw new Error(error.response?.data?.message || "Login failed");
+      const errorMessage =
+        error instanceof Error && "response" in error
+          ? (error as { response?: { data?: { message?: string } } }).response
+              ?.data?.message || "Login failed"
+          : "Login failed";
+      throw new Error(errorMessage);
     }
   };
 
@@ -84,8 +89,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         localStorage.setItem("token", userToken);
         localStorage.setItem("user", JSON.stringify(userData));
       }
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || "Signup failed");
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error && "response" in error
+          ? (error as { response?: { data?: { message?: string } } }).response
+              ?.data?.message || "Signup failed"
+          : "Signup failed";
+      throw new Error(errorMessage);
     }
   };
 

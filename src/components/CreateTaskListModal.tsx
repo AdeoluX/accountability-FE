@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Palette } from "lucide-react";
+import { X } from "lucide-react";
 import { taskListAPI } from "@/lib/api";
 
 interface CreateTaskListModalProps {

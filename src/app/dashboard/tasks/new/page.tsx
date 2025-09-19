@@ -16,7 +16,7 @@ export default function NewTaskPage() {
     title: "",
     description: "",
     dueDate: "",
-    priority: "medium",
+    priority: "medium" as "low" | "medium" | "high" | "urgent",
     category: "",
     tags: "",
     accountabilityPartner: "",
@@ -61,8 +61,13 @@ export default function NewTaskPage() {
 
       await taskAPI.createTask(taskData);
       router.push("/dashboard/tasks");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to create task");
+    } catch (err: unknown) {
+      const errorMessage =
+        err instanceof Error && "response" in err
+          ? (err as { response?: { data?: { message?: string } } }).response
+              ?.data?.message || "Failed to create task"
+          : "Failed to create task";
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }

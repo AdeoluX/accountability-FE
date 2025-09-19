@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Plus,
-  MoreVertical,
-  CheckSquare,
-  Clock,
-  AlertTriangle,
-  Trash2,
-} from "lucide-react";
+import { Plus, MoreVertical, CheckSquare, Trash2 } from "lucide-react";
 import { taskListAPI, taskAPI } from "@/lib/api";
 import ConfirmationModal from "./ConfirmationModal";
 

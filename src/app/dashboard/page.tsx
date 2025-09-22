@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { taskListAPI, partnerAPI } from "@/lib/api";
 import { Plus, Users, CheckSquare, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import TaskListCard from "@/components/TaskListCard";
 import CreateTaskListModal from "@/components/CreateTaskListModal";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface Task {
   _id: string;
@@ -36,12 +38,20 @@ interface Partner {
 }
 
 export default function Dashboard() {
+  const { user, token, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [taskLists, setTaskLists] = useState<TaskList[]>([]);
   const [partners, setPartners] = useState<Partner[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
+    if (!token) {
+      console.log("No token available, redirecting to login");
+      router.push("/auth/login");
+      return;
+    }
+
     try {
       const [taskListsResponse, partnersResponse] = await Promise.all([
         taskListAPI.getTaskLists(),
@@ -49,16 +59,31 @@ export default function Dashboard() {
       ]);
       setTaskLists(taskListsResponse.data.data);
       setPartners(partnersResponse.data.data);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error fetching dashboard data:", error);
+      // If it's an auth error, redirect to login
+      if (
+        error instanceof Error &&
+        "response" in error &&
+        (error as { response?: { status?: number } }).response?.status === 401
+      ) {
+        router.push("/auth/login");
+      }
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, router]);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    // Wait for auth to load, then check if user is authenticated
+    if (!authLoading) {
+      if (!user || !token) {
+        router.push("/auth/login");
+        return;
+      }
+      fetchData();
+    }
+  }, [authLoading, user, token, router, fetchData]);
 
   // Calculate overall stats from all task lists (only parent tasks, not subtasks)
   const allParentTasks = taskLists.flatMap((list) =>
@@ -76,12 +101,18 @@ export default function Dashboard() {
 
   // Removed unused upcomingTasks variable
 
-  if (loading) {
+  // Show loading while checking authentication or fetching data
+  if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
       </div>
     );
+  }
+
+  // If no user is authenticated, don't render anything (will redirect)
+  if (!user || !token) {
+    return null;
   }
 
   return (

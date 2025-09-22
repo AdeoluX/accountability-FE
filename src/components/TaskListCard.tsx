@@ -275,11 +275,11 @@ export default function TaskListCard({
       <div className="p-4 border-b border-gray-100">
         {showAddTask ? (
           <form onSubmit={handleAddTask} className="space-y-3">
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 max-w-full">
               <button
                 type="submit"
                 disabled={loading || !newTaskTitle.trim()}
-                className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50"
+                className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50 flex-shrink-0"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -288,7 +288,7 @@ export default function TaskListCard({
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
                 placeholder="Add a task"
-                className="flex-1 text-sm border-none outline-none bg-transparent placeholder-gray-400"
+                className="flex-1 text-sm border-none outline-none bg-transparent placeholder-gray-400 min-w-0"
                 autoFocus
               />
               <button
@@ -299,7 +299,7 @@ export default function TaskListCard({
                   setNewTaskDueDate("");
                   setNewTaskDueTime("");
                 }}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-600 text-sm flex-shrink-0 whitespace-nowrap"
               >
                 Cancel
               </button>
@@ -397,12 +397,12 @@ export default function TaskListCard({
                   <div className="ml-8 pl-4 border-l-2 border-gray-200">
                     <form
                       onSubmit={(e) => handleAddSubtask(e, task._id)}
-                      className="flex items-center space-x-2"
+                      className="flex items-center space-x-2 max-w-full"
                     >
                       <button
                         type="submit"
                         disabled={loading || !newSubtaskTitle.trim()}
-                        className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50"
+                        className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50 flex-shrink-0"
                       >
                         <Plus className="h-3 w-3" />
                       </button>
@@ -411,7 +411,7 @@ export default function TaskListCard({
                         value={newSubtaskTitle}
                         onChange={(e) => setNewSubtaskTitle(e.target.value)}
                         placeholder="Add subtask"
-                        className="flex-1 text-xs border-none outline-none bg-transparent placeholder-gray-400"
+                        className="flex-1 text-xs border-none outline-none bg-transparent placeholder-gray-400 min-w-0"
                         autoFocus
                       />
                       <button
@@ -420,7 +420,7 @@ export default function TaskListCard({
                           setShowAddSubtask(new Set());
                           setNewSubtaskTitle("");
                         }}
-                        className="text-gray-400 hover:text-gray-600"
+                        className="text-gray-400 hover:text-gray-600 text-xs flex-shrink-0 whitespace-nowrap"
                       >
                         Cancel
                       </button>
